@@ -61,7 +61,7 @@ def _dot(a, b):
     r""" for rank 3 arrays a and b, return \sum_k a_ij^k . b_ik^l (no sum on i)
     i.e. This is just normal matrix multiplication at each point on first axis
     """
-    return np.einsum('ijk,ikl->ijl', a, b)
+    return np.matmul(a, b)
 
 
 def _Aterm(N, h, m, k, dW, generator):
