@@ -26,6 +26,19 @@ def test_vec_unvec():
     assert(np.allclose(_unvec(vecA) - A, np.zeros((10, 3, 3))))
 
 
+def test_dot():
+    """Test batched matrix multiplication _dot() against per-step np.dot"""
+    A = generator.standard_normal((10, 4, 3))
+    B = generator.standard_normal((10, 3, 5))
+    expected = np.array([A[n].dot(B[n]) for n in range(10)])
+    assert np.allclose(_dot(A, B), expected)
+    A_broadcast = generator.standard_normal((1, 4, 3))
+    expected_broadcast = np.array([A_broadcast[0].dot(B[n]) for n in range(10)])
+    assert np.allclose(_dot(A_broadcast, B), expected_broadcast)
+    with pytest.raises(ValueError):
+        _dot(A, generator.standard_normal((10, 4, 5)))
+
+
 def test_kp():
     """Test our special case Kronecker tensor product function _kp() by
     comparing it against the built-in numpy function np.kron()
