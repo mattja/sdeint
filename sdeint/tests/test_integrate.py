@@ -34,6 +34,68 @@ def test_mismatched_f():
         y = sdeint.itoint(f, G, y0, tspan)
 
 
+def test_multidimensional_f():
+    tspan = np.arange(0.0, 1.0, 0.1)
+    y0 = np.zeros(3)
+
+    def f(y, t):
+        return np.ones((3, 1))
+
+    def G(y, t):
+        return np.ones((3, 3))
+
+    for solver in (sdeint.itoint, sdeint.stratint, sdeint.itoEuler,
+                   sdeint.stratHeun, sdeint.stratKP2iS):
+        with pytest.raises(sdeint.SDEValueError,
+                           match=r'one-dimensional.*ndim=2'):
+            solver(f, G, y0, tspan)
+
+
+def test_multidimensional_y0():
+    tspan = np.arange(0.0, 1.0, 0.1)
+    y0 = np.zeros((3, 1))
+
+    def f(y, t):
+        return np.ones((3, 1))
+
+    def G(y, t):
+        return np.ones((3, 3))
+
+    with pytest.raises(sdeint.SDEValueError,
+                       match=r'1-dimensional.*ndim=2'):
+        sdeint.itoint(f, G, y0, tspan)
+
+
+def test_0d_f_with_vector_y0():
+    tspan = np.arange(0.0, 1.0, 0.1)
+    y0 = np.zeros(1)
+
+    def f(y, t):
+        return 1.0
+
+    def G(y, t):
+        return np.ones((1, 1))
+
+    with pytest.raises(sdeint.SDEValueError,
+                       match=r'one-dimensional.*ndim=0'):
+        sdeint.itoint(f, G, y0, tspan)
+
+
+def test_0d_y0_ndarray():
+    tspan = np.arange(0.0, 1.0, 0.1)
+    y0 = np.array(0.0)
+
+    def f(y, t):
+        return np.array([1.0])
+
+    def G(y, t):
+        return np.ones((1, 1))
+
+    with pytest.raises(sdeint.SDEValueError,
+                       match=r'1-dimensional.*ndim=0'):
+        sdeint.itoint(f, G, y0, tspan)
+
+
 def test_ito_1D_additive():
     tspan = np.arange(0.0, 2000.0, 0.002)
     y0 = 0.0

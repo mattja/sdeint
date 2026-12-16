@@ -78,9 +78,18 @@ def _check_args(f, G, y0, tspan, dW=None, IJ=None):
         # If initial conditions are integers, assume float64 was intended.
         if y0.dtype.kind == 'i':
             y0 = np.array(y0, dtype=np.float64)
+    if y0.ndim != 1:
+        raise SDEValueError(
+            'Initial state y0 must be a scalar or 1-dimensional array, '
+            'but got ndim=%d with shape %s.' % (y0.ndim, y0.shape))
     # determine dimension d of the system
     d = len(y0)
-    if len(f(y0, tspan[0])) != d:
+    ftest = np.asarray(f(y0, tspan[0]))
+    if ftest.ndim != 1:
+        raise SDEValueError(
+            'The array returned by f must be one-dimensional, '
+            'but got ndim=%d with shape %s.' % (ftest.ndim, ftest.shape))
+    if len(ftest) != d:
         raise SDEValueError('y0 and f have incompatible shapes.')
     message = """y0 has length %d. So G must either be a single function
               returning a matrix of shape (%d, m), or else a list of m separate
